@@ -1,133 +1,142 @@
 % =========================================================================
-% Jurnal Ilmiah Proyek 2 - Program Studi Sarjana Terapan Teknik Informatika
-% Universitas Logistik dan Bisnis Internasional (ULBI)
-% Format Standar Artikel Ilmiah Sesuai https://ll.my.id/instruction/
+% Naskah Jurnal Proyek 2 Coneckin, format JEISBI (Journal of Emerging
+% Information Systems and Business Intelligence), satu kolom, A4.
+% Kompilasi: pdflatex main.tex (dua kali), atau .\compile-latex.ps1
 % =========================================================================
-
-\documentclass[10pt,journal,compsoc]{IEEEtran}
+\documentclass[12pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathptmx}            % Times (setara Times New Roman)
+\usepackage{microtype}
+\usepackage{amsmath}
 \usepackage{graphicx}
-\usepackage{textcomp}
-\usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{tabularx}
-\usepackage{hyperref}
-\usepackage{url}
+\usepackage{xcolor}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{xurl}
+\usepackage[a4paper,margin=2.54cm,headheight=14pt,headsep=0.55cm,footskip=1.1cm]{geometry}
+\usepackage[hidelinks,pdftitle={Coneckin: Otomasi Login Captive Portal WiFi Kampus Pada Android Dengan Kredensial Terenkripsi},pdfauthor={Muhamad Ridho Ichsani; Muhammad Aris Ashidiqi; Rolly Maulana Awangga}]{hyperref}
+\urlstyle{same}
 
-\hypersetup{
-    colorlinks=true,
-    linkcolor=black,
-    citecolor=black,
-    urlcolor=blue
-}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\refname}{REFERENSI}
+
+% Paragraf: rata kiri-kanan, menjorok 1,27 cm, jarak antarparagraf 6 pt
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{6pt}
+\frenchspacing
+\setlength{\emergencystretch}{3em}
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=1500   % tanpa pemenggalan kata, seperti di Word
+\widowpenalty=10000 \clubpenalty=10000
+
+% Judul bab bernomor "1.", subbab "3.1"
+\titleformat{\section}{\normalfont\fontsize{12}{14}\bfseries}{\thesection.}{0.9em}{}
+\titleformat{name=\section,numberless}{\normalfont\fontsize{12}{14}\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{6pt}{0pt}
+\titleformat{\subsection}{\normalfont\fontsize{12}{14}\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\subsection}{0.4cm}{4pt}{0pt}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+
+% Keterangan gambar dan tabel
+\captionsetup{font={small}, labelsep=period, justification=centering, skip=4pt}
+\captionsetup[table]{position=top}
+
+% Garis tabel
+\setlength{\heavyrulewidth}{1pt}
+\setlength{\lightrulewidth}{0.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+% Persamaan
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+
+% Daftar rujukan: [n] rata kiri, hanging 1,13 cm
+\makeatletter
+\renewcommand\@biblabel[1]{[#1]\hfill}
+\makeatother
+
+% Header halaman 2 dst. dan nomor halaman
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\fontsize{12}{14}\selectfont ISSN: 2774-3993}
+\fancyfoot[R]{\fontsize{12}{14}\selectfont\thepage}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}
+
+\definecolor{boxblue}{RGB}{221,235,247}
+\newcommand{\aff}{School of Information Technology, Applied Bachelor Program of Informatics Engineering, Universitas Logistik dan Bisnis Internasional, Bandung 40151, Indonesia}
 
 \begin{document}
+\thispagestyle{first}
+\raggedbottom
 
-\title{Rancang Bangun Coneckin: Otomasi Autentikasi Captive Portal Kampus Berbasis Android dengan Arsitektur Kredensial Terenkripsi}
+% ---- Kepala jurnal (halaman pertama) ----
+\begin{center}
+{\fontsize{10}{12}\selectfont Journal of Emerging Information Systems and Business Intelligence v(i) pp-pp (YYYY)}\\[10pt]
+{\fontsize{12}{14}\bfseries Journal of Emerging Information Systems and Business Intelligence}\\
+{\fontsize{12}{14}\bfseries ISSN: 2774-3993}\\
+{\fontsize{10}{12}\selectfont Journal homepage: \href{https://ejournal.unesa.ac.id/index.php/JEISBI/}{\textcolor{blue}{\underline{https://ejournal.unesa.ac.id/index.php/JEISBI/}}}}\\[3pt]
+{\color{gray}\rule{\linewidth}{0.8pt}}
+\end{center}
+\vspace{10pt}
 
-\author{
-    Muhamad~Ridho~Ichsani,
-    Muhammad~Aris~Ashidiqi,
-    dan~Rolly~Maulana~Awangga,\\
-    Program Studi Sarjana Terapan Teknik Informatika,\\
-    Sekolah Teknologi Informasi (STI), Universitas Logistik dan Bisnis Internasional (ULBI), Bandung, Indonesia
-}
+% ---- Judul, penulis, afiliasi ----
+\begin{center}
+{\fontsize{14}{17}\bfseries Coneckin: Otomasi Login Captive Portal WiFi Kampus Pada Android Dengan Kredensial Terenkripsi\par}
+\vspace{10pt}
+{\fontsize{11}{13}\bfseries Muhamad Ridho Ichsani\textsuperscript{1}, Muhammad Aris Ashidiqi\textsuperscript{2}, Rolly Maulana Awangga\textsuperscript{3}\par}
+\vspace{4pt}
+{\fontsize{10}{12}\itshape \textsuperscript{1,2,3}\aff\par}
+\vspace{4pt}
+{\fontsize{10}{12}\itshape ridhoichsani456@gmail.com, ashidiqiaris@gmail.com, awangga@ulbi.ac.id\par}
+\end{center}
+\vspace{4pt}
 
-\markboth{Jurnal Rekayasa dan Teknologi Informasi, Vol.~14, No.~2, November~2026}%
-{Ichsani dkk.: Rancang Bangun Coneckin: Otomasi Autentikasi Captive Portal}
+\setlength{\parindent}{0pt}
+\noindent{\fontsize{12}{14}\bfseries ABSTRACT}\par\vspace{3pt}
+{\fontsize{10}{12}\selectfont\setlength{\parskip}{0pt}
+Captive portal authentication on campus Wi-Fi forces students to retype their username and password whenever they change rooms or a session expires. This study presents Coneckin, a native Android application that stores portal credentials once and logs in with a single tap, and examines how its design addresses threats reported in the captive portal literature. The application binds the process to the Wi-Fi network, detects the portal with a connectivity probe, loads the login page in an isolated WebView, and fills the form only when the page host equals the registered portal host. Credentials are encrypted with AES-256-GCM using a key created in the Android Keystore, and sensitive actions are protected by a PIN derived with PBKDF2 (a password-based key derivation function) or by the device lock. A small Express and MongoDB service provides the portal directory and opt-in anonymous problem reports without receiving credentials. Automated testing consisted of 111 JVM (Java Virtual Machine) unit tests, 11 instrumented tests, and 42 server tests, all passing, with line coverage of 97.20 percent on the Android logic. Ten functional scenarios, including login on the campus network, passed. The threat analysis shows a remaining weakness: the host check cannot distinguish a rogue access point that imitates the portal hostname from the real portal. Login time and error rate were not measured, so the convenience claim rests on the number of interaction steps.\par
+\vspace{6pt}
+\noindent\textbf{Keyword:} captive portal, Android, credential storage, Android Keystore, WebView, login automation\par}
+\vspace{8pt}
+\noindent{\fontsize{12}{14}\bfseries ABSTRAK}\par\vspace{3pt}
+{\fontsize{10}{12}\selectfont\setlength{\parskip}{0pt}
+Autentikasi \textit{captive portal} pada WiFi kampus membuat mahasiswa mengetik ulang \textit{username} dan kata sandi setiap berpindah ruangan atau ketika sesi berakhir. Penelitian ini menyajikan Coneckin, aplikasi Android \textit{native} yang menyimpan kredensial portal sekali lalu melakukan login dengan satu ketukan, dan menelaah bagaimana rancangannya menjawab ancaman yang dilaporkan pada literatur \textit{captive portal}. Aplikasi mengikat proses ke jaringan WiFi, mendeteksi portal dengan \textit{probe} konektivitas, memuat halaman login pada WebView terisolasi, dan mengisi formulir hanya bila \textit{host} halaman sama dengan \textit{host} portal yang terdaftar. Kredensial dienkripsi dengan AES-256-GCM memakai kunci yang dibuat di Android Keystore, dan aksi sensitif dilindungi PIN yang diturunkan dengan PBKDF2 (fungsi penurunan kunci berbasis kata sandi) atau kunci layar perangkat. Layanan kecil berbasis Express dan MongoDB menyediakan direktori portal dan laporan masalah anonim opsional tanpa menerima kredensial. Pengujian otomatis terdiri atas 111 \textit{unit test} JVM (\textit{Java Virtual Machine}), 11 \textit{instrumented test}, dan 42 tes server, seluruhnya lulus, dengan \textit{line coverage} 97,20 persen pada logika Android. Sepuluh skenario fungsional, termasuk login pada jaringan kampus, lulus. Analisis ancaman menunjukkan kelemahan yang tersisa: pemeriksaan \textit{host} tidak dapat membedakan \textit{access point} palsu yang meniru nama \textit{host} portal dari portal asli. Waktu login dan tingkat kesalahan belum diukur, sehingga klaim kenyamanan didasarkan pada jumlah langkah interaksi.\par
+\vspace{6pt}
+\noindent\textbf{Kata kunci:} captive portal, Android, penyimpanan kredensial, Android Keystore, WebView, otomasi login\par}
+\vspace{10pt}
 
-\maketitle
+% ---- Kotak informasi artikel ----
+\noindent\colorbox{boxblue}{\begin{minipage}[t]{\dimexpr\linewidth-2\fboxsep\relax}
+\fontsize{11}{14}\selectfont\setlength{\parskip}{0pt}
+\begin{minipage}[t]{0.47\linewidth}
+Article Info:\\[3pt]
+\textit{Article history:}\\[3pt]
+\textit{Received mm dd, yyyy}\\[3pt]
+\textit{Revised mm dd, yyyy}\\[3pt]
+\textit{Accepted mm dd, yyyy}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\linewidth}
+Corresponding Author\\[3pt]
+Muhamad Ridho Ichsani\\[3pt]
+\aff\\[3pt]
+ridhoichsani456@gmail.com
+\end{minipage}
+\end{minipage}}
+\vspace{6pt}
 
-\begin{abstract}
-Mekanisme autentikasi \textit{captive portal} pada jaringan nirkabel (Wi-Fi) institusi pendidikan tinggi sering kali menimbulkan hambatan operasional bagi sivitas akademika akibat keharusan melakukan proses login manual secara berulang saat terjadi \textit{session timeout} atau perpindahan lokasi fisik. Selain mengurangi kenyamanan, proses pengetikan kredensial di ruang publik menimbulkan kerentanan terhadap serangan \textit{shoulder surfing} dan pembacaan memori tidak sah. Penelitian ini menyajikan rancang bangun \textbf{Coneckin}, aplikasi Android \textit{native} yang mengotomasi siklus autentikasi \textit{captive portal} dengan menerapkan arsitektur penyimpanan kredensial terenkripsi berbasis perangkat keras (\textit{hardware-backed}) serta pendekatan \textit{Hybrid CRUD} bersama layanan API Express 5 dan MongoDB. Coneckin dikembangkan menggunakan bahasa Kotlin dan Jetpack Compose, memanfaatkan enkripsi AES-256 GCM melalui Android Keystore, serta perlindungan akses PIN berbasis \texttt{PBKDF2WithHmacSHA256} (disertai pembatasan percobaan dan pemulihan \textit{Lupa PIN}) dan autentikasi biometrik \texttt{BIOMETRIC\_STRONG}. Integrasi subsistem Android dilakukan melalui \textit{Quick Settings Tile} untuk koneksi satu ketukan dan notifikasi deteksi portal otomatis (\texttt{PortalMonitor}), pembaruan aplikasi di dalam aplikasi terverifikasi sertifikat (\texttt{AppUpdater}), cadangan ekspor/impor terenkripsi AES-256 GCM (\texttt{BackupCrypto}), sementara halaman login portal diisi secara terisolasi lewat WebView dengan validasi \textit{hostname} ketat. Pengujian otomatis berlapis menghasilkan 111 \textit{unit test} JVM Android dengan \textit{line coverage} 97,20\%, 11 \textit{instrumented test} \texttt{AndroidKeyStore}, serta 42 pengujian server API dengan cakupan 96,84\% (164 tes lulus seluruhnya) dan ukuran APK rilis R8 hanya 2,32~MB.
-\end{abstract}
-
-\begin{IEEEkeywords}
-Captive Portal, Otomasi Autentikasi, Android Native, Jetpack Compose, Android Keystore, Quick Settings Tile, Software Engineering.
-\end{IEEEkeywords}
-
-\section{Pendahuluan}
-\IEEEPARstart{K}{oneksi} jaringan nirkabel di lingkungan kampus universitas modern memegang peranan krusial dalam menunjang aktivitas belajar mengajar, penelitian, dan administrasi akademik. Pengelola infrastruktur teknologi informasi umumnya menerapkan arsitektur \textit{captive portal} untuk mengendalikan alokasi \textit{bandwidth}, mencatat akuntabilitas log penjelajahan, serta memvalidasi keabsahan akun pengguna \cite{captive_portal_survey}. 
-
-Namun demikian, dari perspektif pengalaman pengguna (\textit{user experience}), \textit{captive portal} konvensional memiliki kelemahan mendasar:
-\begin{enumerate}
-    \item \textbf{Autentikasi Repetitif:} Setiap kali pengguna berpindah gedung, mengalami fluktuasi sinyal nirkabel, atau melewati batas waktu sesi aktif (\textit{lease timeout}), gateway memutuskan koneksi internet dan mewajibkan pengguna membuka peramban web untuk memasukkan kembali kredensial.
-    \item \textbf{Latensi Deteksi Portal:} Mekanisme \textit{network probe} bawaan sistem operasi sering kali membutuhkan waktu hingga beberapa puluh detik untuk mendeteksi bahwa jaringan memerlukan login portal sebelum memunculkan notifikasi antarmuka \cite{network_auth_eval}.
-    \item \textbf{Risiko Privasi Kredensial:} Pengetikan kata sandi secara berulang di tempat terbuka rentan terhadap pengintipan visual (\textit{shoulder surfing}), sementara penyimpanan kata sandi pada peramban pihak ketiga yang tidak terisolasi rentan terhadap eksploitasi \cite{android_security_internals}.
-\end{enumerate}
-
-Untuk menyelesaikan permasalahan tersebut, penelitian ini mengembangkan \textbf{Coneckin} (\texttt{coneckin.id.biz.id}), aplikasi Android \textit{native} yang dirancang untuk mengotomasi seluruh proses autentikasi \textit{captive portal} secara transparan di latar belakang dengan standar keamanan tinggi.
-
-\section{Metode dan Perancangan Sistem}
-
-\subsection{Arsitektur Perangkat Lunak}
-Coneckin memadukan antarmuka deklaratif Jetpack Compose (\textit{state management} berbasis \texttt{remember}/\texttt{rememberSaveable} dan Kotlin Coroutines) dengan pemisahan logika inti murni agar dapat diuji langsung di JVM \cite{jetpack_compose_study}. Arsitektur aplikasi terbagi ke dalam tiga lapisan utama:
-\begin{itemize}
-    \item \textbf{Presentation \& UI Layer:} Mengelola antarmuka Compose (\texttt{MainActivity.kt}, \texttt{ManualLoginScreen.kt}) termasuk alur tambah/ubah akun, ekspor/impor cadangan terenkripsi, pembaruan dalam aplikasi (\texttt{AppUpdater.kt}), dan dialog keamanan PIN/biometrik.
-    \item \textbf{Network Probing, Notification \& Automation Layer:} Menangani pengikatan jaringan Wi-Fi (\texttt{ConnectivityManager}), deteksi portal otomatis (\texttt{PortalMonitor.kt}, \texttt{PortalNotifyPolicy.kt}), \textit{probing} HTTP (\texttt{generate\_204}), pemilihan portal (\texttt{PortalSelection.kt}), serta pengisian formulir otomatis di WebView terisolasi (\texttt{PortalLogin.kt}).
-    \item \textbf{Security, Persistence \& Reporting Layer:} Mengelola enkripsi akun dan cadangan AES-256 GCM (\texttt{CryptoManager.kt}, \texttt{BackupCrypto.kt}, \texttt{AccountStore.kt}, \texttt{AccountRepository.kt}), keamanan PIN (\texttt{AppPin.kt}), kunci biometrik (\texttt{AppLock.kt}), kebijakan pembaruan (\texttt{UpdatePolicy.kt}), cache direktori (\texttt{Remote.kt}), serta antrean laporan gangguan anonim opsional (\texttt{Reporter.kt}) \cite{android_security_internals}.
-\end{itemize}
-
-\subsection{Prosedur Otomasi Autentikasi}
-Algoritma otomasi autentikasi berjalan dengan tahapan:
-\begin{equation}
-    S_{\text{auth}} = f(K_{\text{AES}}, H_{\text{portal}}, D_{\text{cred}})
-\end{equation}
-di mana kredensial pengguna $D_{\text{cred}}$ didekripsi secara lokal menggunakan kunci simetris $K_{\text{AES}}$ di \texttt{AndroidKeyStore}. Aplikasi mengikat proses ke jaringan Wi-Fi aktif lalu melakukan \textit{probing} HTTP ke titik uji konektivitas (\texttt{generate\_204}). Apabila terdeteksi pengalihan ke portal kampus (seperti \texttt{ypbpi.hotspot}), aplikasi mencocokkan akun terdaftar lewat \texttt{pickPortal()}, memuat halaman login pada WebView tanpa akses berkas lokal serta memblokir navigasi ke host lain lewat \texttt{shouldOverrideUrlLoading()}, kemudian menyuntikkan kredensial dan menekan tombol masuk menggunakan JavaScript (\texttt{evaluateJavascript}) hanya setelah memastikan kesesuaian \textit{hostname} halaman. Status koneksi diverifikasi ulang melalui \textit{probing} berkala hingga jaringan aktif.
-
-\subsection{Integrasi Quick Settings Tile}
-Untuk meminimalisir langkah interaksi, Coneckin mengimplementasikan Android \texttt{TileService}. Pengguna cukup menurunkan panel status sistem operasi dan menyentuh \textit{tile} Coneckin. Aksi ini langsung memicu \textit{Intent} latar belakang untuk melakukan login tanpa membuka layar utama aplikasi.
-
-\section{Hasil dan Pembahasan}
-
-\subsection{Pengujian Fungsionalitas dan Otomatisasi}
-Pengujian dilakukan pada jaringan nirkabel kampus ULBI sekaligus melalui pengujian otomatis berlapis pada sisi Android (JVM dan emulator) maupun server REST API. Tabel~\ref{tab:evaluasi} menyajikan matriks 10 skenario fungsional dan keamanan utama.
-
-\begin{table}[htbp]
-\caption{Hasil Pengujian Fungsional dan Keamanan Sistem Coneckin}
-\label{tab:evaluasi}
-\centering
-\begin{tabularx}{\columnwidth}{|l|X|c|}
-\hline
-\textbf{Kasus Uji} & \textbf{Deskripsi Skenario} & \textbf{Status} \\ \hline
-KU-01 & Enkripsi, simpan, \& tolak akun duplikat lokal & Lolos \\ \hline
-KU-02 & Otomasi login portal ULBI (\texttt{ypbpi.hotspot}) & Lolos \\ \hline
-KU-03 & Eksekusi melalui Quick Settings Tile & Lolos \\ \hline
-KU-04 & Penanganan kegagalan ketiadaan sinyal Wi-Fi & Lolos \\ \hline
-KU-05 & Otorisasi biometrik (\texttt{BIOMETRIC\_STRONG}) & Lolos \\ \hline
-KU-06 & Fallback antarmuka manual WebView & Lolos \\ \hline
-KU-07 & Ubah akun \& pengalihan akun aktif saat hapus & Lolos \\ \hline
-KU-08 & Kunci PIN PBKDF2, cek kosong, \& Lupa PIN & Lolos \\ \hline
-KU-09 & Cadangan terenkripsi AES-256 GCM bebas duplikat & Lolos \\ \hline
-KU-10 & In-app update, notifikasi portal, \& R8 (2,32 MB) & Lolos \\ \hline
-\end{tabularx}
-\end{table}
-
-Selain uji fungsional, penjaminan mutu otomatis mencatat 164 skenario pengujian lulus, terdiri atas 111 \textit{unit test} JVM Android dengan \textit{line coverage} 97,20\% (556/572 baris pada 65 kelas logika di JaCoCo), 11 \textit{instrumented test} \texttt{AndroidKeyStore}, serta 42 tes server API Express/Node.js dengan \textit{line coverage} 96,84\%. Minifikasi R8 menghasilkan ukuran APK rilis ringkas sebesar 2,32~MB.
-
-\subsection{Evaluasi Cakupan Pengujian dan Efisiensi Biner}
-Evaluasi penjaminan mutu dan efisiensi perangkat lunak menghasilkan metrik terukur sebagai berikut:
-\begin{itemize}
-    \item \textbf{Cakupan Logika Android (JaCoCo):} 97,20\% (\textit{line coverage} 556 dari 572 baris pada 65 kelas logika non-UI) dari 111 \textit{unit test} JVM yang seluruhnya lulus.
-    \item \textbf{Validasi Kriptografi Perangkat (\texttt{AndroidKeyStore}):} 11 dari 11 \textit{instrumented test} lulus pada emulator Android untuk pengujian AES-256 GCM dan \texttt{AccountStore}.
-    \item \textbf{Cakupan Layanan API Server (Node.js):} 96,84\% \textit{line coverage} (\texttt{lib.js} 100\%, \texttt{app.js} 94,08\%) dari 42 skenario pengujian otomatis.
-    \item \textbf{Ukuran Berkas Rilis APK:} 2,32~MB (2.436.656 byte) setelah aktivasi minifikasi kode dan penyusutan sumber daya menggunakan R8.
-\end{itemize}
-
-\subsection{Analisis Keamanan dan Privasi}
-Berbeda dengan solusi pihak ketiga yang mengirimkan kredensial ke server \textit{cloud}, Coneckin menerapkan paradigma \textit{zero-knowledge local storage}. Seluruh kunci enkripsi dikelola oleh chip perangkat keras \textit{StrongBox / TEE (Trusted Execution Environment)} pada perangkat Android pengguna melalui \texttt{AndroidKeyStore}. Akses sensitif dilindungi autentikasi biometrik \texttt{BIOMETRIC\_STRONG} maupun PIN lokal berbasis \texttt{PBKDF2WithHmacSHA256} (100.000 iterasi, salt acak 16-byte, dan penguncian 30 detik setelah 5 kali gagal percobaan) dengan verifikasi per sesi, sementara ekspor cadangan dilindungi enkripsi AES-256 GCM berbasis kata sandi pengguna. Pembaruan dalam aplikasi memvalidasi redirect HTTPS serta kecocokan paket dan sertifikat penandatangan APK, dan kredensial login hanya dikirim menuju titik akhir portal yang didaftarkan pengguna.
-
-\section{Kesimpulan}
-Penelitian ini berhasil merancang dan mengimplementasikan aplikasi Android Coneckin beserta layanan REST API pendukungnya untuk otomasi autentikasi \textit{captive portal} nirkabel kampus ULBI. Penggunaan Jetpack Compose, Android Keystore (AES-256 GCM), pengisian portal berbasis WebView terkunci host, Quick Settings Tile, notifikasi portal otomatis, cadangan terenkripsi, pembaruan dalam aplikasi, serta proteksi PIN PBKDF2 dan biometrik menghasilkan sistem yang aman dan ringan (2,32~MB). Pengujian otomatis berlapis mencapai 164 skenario lulus dengan \textit{line coverage} 97,20\% pada logika Android dan 96,84\% pada server API, membuktikan kesiapan ekosistem Coneckin untuk mendukung akses Wi-Fi sivitas akademika secara praktis tanpa mengorbankan privasi kredensial.
-
-\section*{Ucapan Terima Kasih}
-Penulis menyampaikan terima kasih kepada Program Studi Sarjana Terapan Teknik Informatika, Sekolah Teknologi Informasi (STI), Universitas Logistik dan Bisnis Internasional (ULBI), serta seluruh pihak yang telah memfasilitasi pengembangan dan pengujian infrastruktur jaringan pada penelitian Proyek 2 ini.
-
-\bibliographystyle{IEEEtran}
-\bibliography{references}
+\setlength{\parindent}{1.27cm}
+\input{isi}
 
 \end{document}

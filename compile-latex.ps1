@@ -1,4 +1,4 @@
-# Script Kompilasi Dokumen LaTeX Jurnal Ilmiah Proyek 2
+# Script Kompilasi Dokumen LaTeX Jurnal Ilmiah Proyek 2 (format JEISBI)
 # Jalankan di terminal PowerShell: .\compile-latex.ps1
 
 $DocName = "main"
@@ -6,8 +6,7 @@ Write-Host "==========================================" -ForegroundColor Cyan
 Write-Host "  Mengkompilasi Jurnal Proyek 2 (LaTeX)... " -ForegroundColor Cyan
 Write-Host "==========================================" -ForegroundColor Cyan
 
-pdflatex -interaction=nonstopmode $DocName.tex
-bibtex $DocName
+# Dua kali agar nomor gambar, tabel, persamaan, dan rujukan terisi
 pdflatex -interaction=nonstopmode $DocName.tex
 pdflatex -interaction=nonstopmode $DocName.tex
 
