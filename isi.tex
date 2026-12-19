@@ -25,12 +25,12 @@ Rivera-Dourado dkk.~\cite{r7},~\cite{r8} & Autentikasi portal tanpa kata sandi &
 Alodhyani dkk.~\cite{r11} & Kepercayaan pada pengelola kata sandi & Tiga studi: antarmuka, uji kegunaan dan wawancara, kuesioner & Kode sumber terbuka, laporan opsional, dan contoh data yang dikirim ditampilkan \\[2pt]
 Blessing dkk.~\cite{r12} & Penyimpanan kunci pada aplikasi Android & 490.119 aplikasi dianalisis; 56,3\% yang memproses data sensitif tidak memakai perangkat keras tepercaya & Coneckin memakai Android Keystore, tetapi tidak meminta StrongBox \\[2pt]
 Imamura dkk.~\cite{r13} & Keamanan WebView & Pemantauan akses web dengan Chromium WebView yang dimodifikasi & Coneckin memakai WebView dengan JavaScript aktif, dibatasi pada \textit{host} portal \\[2pt]
-Penelitian ini & Login otomatis di klien Android & Kredensial terenkripsi lokal, penguncian \textit{host}, 164 tes otomatis & Celah: belum ada deteksi jaringan palsu dan uji kegunaan terukur \\[2pt]
+Penelitian ini & Login otomatis di klien Android & Kredensial terenkripsi lokal, penguncian \textit{host}, 170 tes otomatis & Celah: belum ada deteksi jaringan palsu dan uji kegunaan terukur \\[2pt]
 \bottomrule
 \end{tabular}
 \end{table}
 
-Kontribusi artikel ini ada empat: (1) alur login otomatis dengan penguncian \textit{host}; (2) arsitektur penyimpanan kredensial terenkripsi lokal dengan PIN dan cadangan terenkripsi; (3) evaluasi dengan 164 tes otomatis dan sepuluh skenario fungsional; dan (4) analisis ancaman yang memetakan temuan literatur ke mitigasi dan mencantumkan celah yang belum tertutup.
+Kontribusi artikel ini ada empat: (1) alur login otomatis dengan penguncian \textit{host}; (2) arsitektur penyimpanan kredensial terenkripsi lokal dengan PIN dan cadangan terenkripsi; (3) evaluasi dengan 170 tes otomatis dan sepuluh skenario fungsional; dan (4) analisis ancaman yang memetakan temuan literatur ke mitigasi dan mencantumkan celah yang belum tertutup.
 
 \section{METODE}
 Penelitian ini adalah penelitian rekayasa perangkat lunak terapan yang mengembangkan dan menguji aplikasi Coneckin. Pengembangan mengikuti model inkremental, yaitu fitur ditambahkan bertahap melalui cabang fitur dan \textit{pull request}, dan setiap penambahan melewati empat tahap, yaitu analisis kebutuhan, perancangan, implementasi, dan pengujian, dengan alur CI/CD GitHub Actions. Aplikasi ditulis dalam Kotlin dengan Jetpack Compose untuk Android 10 ke atas (API 29), layanan pendukung memakai Node.js, Express 5, dan MongoDB, dan kode dikelola di GitHub dengan alur otomatis yang menjalankan tes sebelum membangun APK. Data diperoleh dari tiga sumber. Pertama, pengujian otomatis pada tiga lapisan: \textit{unit test} JVM dengan JUnit 4 untuk logika yang dipisahkan dari kelas Android, diukur dengan JaCoCo dengan batas minimal 80 persen baris; \textit{instrumented test} pada ponsel fisik Infinix X6873 dengan Android 16 untuk enkripsi dengan Android Keystore; dan tes server dengan \textit{test runner} bawaan Node.js dengan batas cakupan baris 80 persen. Kedua, sepuluh skenario fungsional yang dijalankan penulis, termasuk login pada portal jaringan kampus. Ketiga, pembacaan kode sumber untuk memetakan ancaman dari literatur ke mitigasi yang ada dan ke celah yang tersisa. Literatur tidak dikumpulkan melalui tinjauan sistematis: artikel dipilih penulis berdasarkan kesesuaian dengan keamanan \textit{captive portal}, autentikasi tanpa kata sandi, penyimpanan kredensial, WebView, dan pengujian aplikasi Android, dan dipakai sebagai pembanding rancangan, bukan untuk membandingkan hasil kuantitatif. Jumlah langkah interaksi dibandingkan berdasarkan rancangan, sedangkan waktu login dan tingkat kesalahan tidak diukur.
@@ -47,7 +47,7 @@ Gambar~\ref{fig:1} menunjukkan empat lapisan pada perangkat. Lapisan antarmuka m
 \end{figure}
 
 \subsection{Alur Login Otomatis}
-Alur login ditunjukkan pada Gambar~\ref{fig:2}. Aplikasi mengikat proses ke jaringan WiFi, lalu meminta alamat uji konektivitas generate\_204 tanpa mengikuti pengalihan. Kode 204 berarti perangkat sudah online. Kode lain berarti ada pengalihan, dan aplikasi membaca \textit{host} dari header \textit{Location} untuk mencocokkannya dengan daftar portal yang disimpan. Halaman login dimuat di WebView, dan navigasi ke \textit{host} selain portal diblokir. Kredensial diisi hanya bila \textit{host} halaman yang termuat sama dengan \textit{host} portal terdaftar; jika berbeda, login dibatalkan dengan kode HOST\_MISMATCH. Setelah tombol login ditekan, aplikasi mengulang \textit{probe} tiap 2 detik hingga 10 kali, dan login dianggap berhasil bila kode 204 muncul.
+Alur login ditunjukkan pada Gambar~\ref{fig:2}. Aplikasi mengikat proses ke jaringan WiFi, lalu meminta alamat uji konektivitas generate\_204 tanpa mengikuti pengalihan. Kode 204 berarti perangkat sudah online. Kode lain berarti ada pengalihan, dan aplikasi membaca \textit{host} dari header \textit{Location} untuk mencocokkannya dengan daftar portal yang disimpan. Halaman login dimuat di WebView tanpa penurunan ke HTTP, dan navigasi ke \textit{host} lain diblokir. Kredensial diisi hanya bila \textit{host} halaman dan tujuan kirim formulir sama dengan \textit{host} portal terdaftar; jika berbeda, login dibatalkan (HOST\_MISMATCH). Setelah tombol login ditekan, aplikasi mengulang \textit{probe} tiap 2 detik hingga 10 kali, dan login dianggap berhasil bila kode 204 muncul.
 
 \begin{figure}[!ht]
 \centering
@@ -72,13 +72,13 @@ K = \mathrm{PBKDF2}(\mathrm{HMAC\text{-}SHA256},\,P,\,s,\,c,\,L)
 Ekspor, ubah, dan hapus akun meminta verifikasi biometrik atau kunci layar perangkat. Pembaruan aplikasi diunduh lewat HTTPS dengan batas 5 pengalihan dan 25 MB, lalu hanya dipasang bila paket, tanda tangan, dan versinya cocok. Laporan masalah bawaannya mati dan hanya berisi kode galat, \textit{host} portal, versi aplikasi, versi Android, dan merek perangkat.
 
 \subsection{Hasil Pengujian Otomatis}
-Tabel~\ref{tab:2} merangkum hasil tiga lapisan pengujian. Seluruh 164 tes lulus. Cakupan baris dihitung dengan Persamaan~(\ref{eq:3}), dengan jumlah baris yang dijalankan tes pada pembilang dan jumlah seluruh baris pada kelas yang diukur pada penyebut. Pada logika Android, 556 dari 572 baris (65 kelas) dijalankan tes. Angka itu tidak mencerminkan kode antarmuka, karena hanya kelas logika non-antarmuka yang diukur.
+Tabel~\ref{tab:2} merangkum hasil tiga lapisan pengujian. Seluruh 170 tes lulus. Cakupan baris dihitung dengan Persamaan~(\ref{eq:3}), dengan jumlah baris yang dijalankan tes pada pembilang dan jumlah seluruh baris pada kelas yang diukur pada penyebut. Pada logika Android, 602 dari 619 baris (65 kelas) dijalankan tes. Angka itu tidak mencerminkan kode antarmuka, karena hanya kelas logika non-antarmuka yang diukur.
 
 \begin{equation}
 \mathrm{Cov}_{\mathrm{baris}} = (n_{\mathrm{eksekusi}} / n_{\mathrm{total}}) \times 100\%
 \label{eq:3}
 \end{equation}
-Cakupan server diukur dengan menjalankan 42 tes: \textit{app.js} 94,08 persen dan \textit{lib.js} 100 persen. Ukuran APK rilis setelah minifikasi R8 adalah 2.444.848 byte (sekitar 2,33 MiB). Tes server memakai basis data tiruan di memori, sehingga tidak menguji koneksi MongoDB produksi. Cakupan baris menunjukkan baris yang dijalankan tes, bukan bukti bahwa kode benar, dan cakupan yang lebih halus seperti tingkat instruksi dapat mengungkap lebih banyak kesalahan~\cite{r15}.
+Cakupan 97,25 persen pada unit test JVM dihitung hanya untuk 65 kelas logika non-UI (602 dari 619 baris); seluruh modul aplikasi, termasuk layar Compose, tercakup sekitar 20,4 persen baris. Cakupan server diukur dengan menjalankan 42 tes: \textit{app.js} 94,08 persen dan \textit{lib.js} 100 persen. Ukuran APK rilis setelah minifikasi R8 adalah 2.444.848 byte (sekitar 2,4 MB). Tes server memakai basis data tiruan di memori, sehingga tidak menguji koneksi MongoDB produksi. Cakupan baris menunjukkan baris yang dijalankan tes, bukan bukti bahwa kode benar, dan cakupan yang lebih halus seperti tingkat instruksi dapat mengungkap lebih banyak kesalahan~\cite{r15}.
 
 \begin{table}[!ht]
 \centering
@@ -89,10 +89,10 @@ Cakupan server diukur dengan menjalankan 42 tes: \textit{app.js} 94,08 persen da
 \toprule
 Lapisan & Jumlah tes & Hasil & Cakupan baris \\
 \midrule
-\textit{Unit test} JVM Android & 111 & Lulus & 97,20\% \\[2pt]
+\textit{Unit test} JVM Android & 117 & Lulus & 97,25\% (logika non-UI) \\[2pt]
 \textit{Instrumented test} (Keystore) & 11 & Lulus & tidak diukur \\[2pt]
 Tes server API & 42 & Lulus & \textit{app.js} 94,08\%; \textit{lib.js} 100\% \\[2pt]
-Total & 164 & Lulus &  \\[2pt]
+Total & 170 & Lulus &  \\[2pt]
 \bottomrule
 \end{tabular}
 \end{table}
@@ -140,7 +140,7 @@ Kredensial terisi ke halaman yang salah & Pengisian hanya bila \textit{host} hal
 Pengalihan pasca-login ke situs sembarang~\cite{r4} & WebView memblokir perpindahan ke \textit{host} selain portal; aplikasi memeriksa konektivitas lewat \textit{probe} tanpa memuat tujuan pengalihan & Kelemahan protokol \textit{captive portal} tidak dapat diperbaiki dari sisi aplikasi \\[2pt]
 Penyalahgunaan WebView~\cite{r13} & Akses berkas dan konten dimatikan; tidak memakai \textit{addJavascriptInterface}; WebView dihancurkan setelah login & JavaScript milik halaman portal tetap berjalan; portal yang diretas dapat membaca kredensial yang diisi \\[2pt]
 Kurangnya kepercayaan pada penyimpan kredensial~\cite{r11} & Kode sumber terbuka (GPL v3); kredensial tidak dikirim ke server; laporan opsional dengan contoh data yang dapat dilihat & Pengguna tetap harus memercayai \textit{build} yang dipasang; belum ada audit independen \\[2pt]
-Cadangan atau pembaruan palsu & Cadangan terenkripsi PBKDF2 dan AES-GCM; pembaruan lewat HTTPS dengan pencocokan paket, tanda tangan, dan versi & Impor masih menerima format cadangan lama tanpa enkripsi; kata sandi cadangan yang pendek dapat ditebak \\[2pt]
+Cadangan atau pembaruan palsu & Cadangan terenkripsi PBKDF2 dan AES-GCM; pembaruan lewat HTTPS dengan pencocokan paket, tanda tangan, dan versi & Impor masih menerima format cadangan lama tanpa enkripsi, kini dengan peringatan; kata sandi cadangan yang pendek dapat ditebak \\[2pt]
 \bottomrule
 \end{tabular}
 \end{table}
@@ -151,7 +151,7 @@ Login manual meminta pengguna membuka halaman portal, mengetik \textit{username}
 Keterbatasan penelitian ini ada empat. Pertama, pengujian jaringan hanya memuat satu portal kampus, sehingga portal dengan bentuk formulir lain belum teruji. Kedua, aplikasi belum membedakan portal asli dari \textit{access point} palsu yang meniru nama \textit{host}; menambahkan deteksi jaringan palsu seperti pada~\cite{r6} menjadi langkah lanjutan yang paling penting. Ketiga, uji kegunaan terukur belum dilakukan; penelitian lanjutan dapat meniru rancangan~\cite{r7} dengan mengukur kelengkapan tugas, waktu, dan kepuasan pengguna, dengan pembanding login manual. Keempat, cakupan baris tidak menjamin kebenaran, dan tes server tidak mencakup basis data produksi.
 
 \section*{KESIMPULAN}
-Coneckin menunjukkan bahwa login \textit{captive portal} dapat diotomasi dengan satu ketukan sambil menyimpan kredensial terenkripsi di perangkat dan mengisinya hanya ke \textit{host} portal yang terdaftar (RQ1). Analisis ancaman memetakan mitigasi pada kode terhadap ancaman dari literatur dan menunjukkan satu celah utama, yaitu ketidakmampuan membedakan jaringan palsu yang meniru nama \textit{host} portal (RQ2). Sebanyak 164 tes otomatis lulus dan sepuluh skenario fungsional berhasil, tetapi hasil itu hanya mendukung kebenaran rancangan pada satu portal kampus (RQ3). Penurunan waktu dan kesalahan login belum terukur, sehingga klaim kenyamanan masih berdasarkan jumlah langkah, bukan data pengguna. Penelitian lanjutan perlu menambahkan deteksi jaringan palsu dan uji kegunaan terukur pada beberapa portal.
+Coneckin menunjukkan bahwa login \textit{captive portal} dapat diotomasi dengan satu ketukan sambil menyimpan kredensial terenkripsi di perangkat dan mengisinya hanya ke \textit{host} portal yang terdaftar (RQ1). Analisis ancaman memetakan mitigasi pada kode terhadap ancaman dari literatur dan menunjukkan satu celah utama, yaitu ketidakmampuan membedakan jaringan palsu yang meniru nama \textit{host} portal (RQ2). Sebanyak 170 tes otomatis lulus dan sepuluh skenario fungsional berhasil, tetapi hasil itu hanya mendukung kebenaran rancangan pada satu portal kampus (RQ3). Penurunan waktu dan kesalahan login belum terukur, sehingga klaim kenyamanan masih berdasarkan jumlah langkah, bukan data pengguna. Penelitian lanjutan perlu menambahkan deteksi jaringan palsu dan uji kegunaan terukur pada beberapa portal.
 
 \section*{UCAPAN TERIMA KASIH}
 Penulis berterima kasih kepada Program Studi D4 Teknik Informatika, Sekolah Teknologi Informasi, Universitas Logistik dan Bisnis Internasional. Penulis menggunakan Claude (Anthropic) sebagai alat bantu penyusunan draf naskah ini. Seluruh isi naskah menjadi tanggung jawab penulis.
