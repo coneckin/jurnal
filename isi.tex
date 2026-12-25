@@ -37,7 +37,7 @@ Penelitian ini adalah penelitian rekayasa perangkat lunak terapan yang mengemban
 
 \section{HASIL DAN PEMBAHASAN}
 \subsection{Rancangan Sistem}
-Gambar~\ref{fig:1} menunjukkan empat lapisan pada perangkat. Lapisan antarmuka menerima ketukan tombol, \textit{Quick Settings Tile}, atau notifikasi deteksi portal. Lapisan otomasi menjalankan \textit{probe}, memilih portal, dan mengendalikan WebView. Lapisan keamanan mengenkripsi akun sebelum disimpan di \textit{SharedPreferences}. Server hanya melayani daftar portal, informasi versi, dan laporan masalah opsional, dan tidak berada di jalur login.
+Gambar~\ref{fig:1} menunjukkan empat lapisan pada perangkat. Lapisan antarmuka menerima ketukan tombol, \textit{Quick Settings Tile}, atau notifikasi deteksi portal. Lapisan otomasi menjalankan \textit{probe}, memilih portal, dan mengendalikan WebView. Lapisan keamanan mengenkripsi akun sebelum disimpan di \textit{SharedPreferences}. Server hanya melayani daftar portal, info versi, dan laporan opsional di luar jalur login, serta dikelola lewat panel web admin (\textit{admin.html}) bertoken Bearer.
 
 \begin{figure}[!ht]
 \centering
@@ -57,19 +57,19 @@ Alur login ditunjukkan pada Gambar~\ref{fig:2}. Aplikasi mengikat proses ke jari
 \end{figure}
 
 \subsection{Perlindungan Kredensial}
-Akun disimpan sebagai JSON yang dienkripsi dengan AES-256-GCM. Kunci dibuat di Android Keystore sehingga materi kuncinya tidak dapat diekstrak dari perangkat~\cite{r17}. Aplikasi memakai Android Keystore secara eksplisit, hal yang menurut~\cite{r12} belum dilakukan banyak aplikasi, tetapi tidak meminta penyimpanan StrongBox, sehingga apakah kunci berada di perangkat keras tepercaya bergantung pada dukungan perangkat. Hasil enkripsi mengikuti Persamaan~(\ref{eq:1}), dengan \textit{C} adalah \textit{ciphertext}, \textit{T} adalah \textit{tag} autentikasi 128 bit, \textit{K} adalah kunci 256 bit, IV adalah vektor inisialisasi acak 12 byte, dan \textit{M} adalah JSON akun. Mode GCM memberi kerahasiaan sekaligus pemeriksaan keutuhan data~\cite{r18}.
+Akun disimpan sebagai JSON yang dienkripsi dengan AES-256-GCM. Kunci dibuat di Android Keystore sehingga materi kuncinya tidak dapat diekstrak dari perangkat~\cite{r17}. Aplikasi memakai Android Keystore secara eksplisit, hal yang menurut~\cite{r12} belum dilakukan banyak aplikasi, tetapi tidak meminta penyimpanan StrongBox, sehingga apakah kunci berada di perangkat keras tepercaya bergantung pada dukungan perangkat. Hasil enkripsi mengikuti Persamaan~(\ref{eq:1}), dengan $C$ adalah \textit{ciphertext}, $T$ adalah \textit{tag} autentikasi 128 bit, $K$ adalah kunci 256 bit, $\mathrm{IV}$ adalah vektor inisialisasi acak 12 byte, dan $M$ adalah JSON akun. Mode GCM memberi kerahasiaan sekaligus pemeriksaan keutuhan data~\cite{r18}.
 
 \begin{equation}
 (C,\,T) = \mathrm{AES\text{-}GCM}_{K}(\mathrm{IV},\,M)
 \label{eq:1}
 \end{equation}
-PIN aplikasi dan kunci cadangan diturunkan dengan PBKDF2~\cite{r19} seperti pada Persamaan~(\ref{eq:2}), dengan \textit{P} adalah PIN atau kata sandi cadangan, \textit{s} adalah \textit{salt} acak 16 byte, \textit{c} adalah jumlah iterasi sebesar 100.000, dan \textit{L} adalah panjang keluaran. PIN disimpan sebagai hasil penurunan ini dan terkunci 30 detik setelah 5 kali salah. Pada cadangan, hasil penurunan menjadi kunci AES-256-GCM dari kata sandi pengguna yang panjangnya minimal 6 karakter, dengan \textit{salt} 16 byte dan IV 12 byte acak pada setiap ekspor.
+PIN aplikasi dan kunci cadangan diturunkan dengan PBKDF2~\cite{r19} seperti pada Persamaan~(\ref{eq:2}), dengan $P$ adalah PIN atau kata sandi cadangan, $s$ adalah \textit{salt} acak 16 byte, $c$ adalah jumlah iterasi sebesar 100.000, dan $L$ adalah panjang keluaran. PIN disimpan sebagai hasil penurunan ini dan terkunci 30 detik setelah 5 kali salah. Pada cadangan, hasil penurunan menjadi kunci AES-256-GCM dari kata sandi pengguna yang panjangnya minimal 6 karakter, dengan \textit{salt} 16 byte dan IV 12 byte acak pada setiap ekspor.
 
 \begin{equation}
 K = \mathrm{PBKDF2}(\mathrm{HMAC\text{-}SHA256},\,P,\,s,\,c,\,L)
 \label{eq:2}
 \end{equation}
-Ekspor, ubah, dan hapus akun meminta verifikasi biometrik atau kunci layar perangkat. Pembaruan aplikasi diunduh lewat HTTPS dengan batas 5 pengalihan dan 25 MB, lalu hanya dipasang bila paket, tanda tangan, dan versinya cocok. Laporan masalah bawaannya mati dan hanya berisi kode galat, \textit{host} portal, versi aplikasi, versi Android, dan merek perangkat.
+Ekspor, ubah, dan hapus akun meminta verifikasi PIN keamanan (dengan opsi biometrik atau kunci layar perangkat). Pembaruan aplikasi diunduh lewat HTTPS dengan batas 5 pengalihan dan 25 MB, lalu hanya dipasang bila paket, tanda tangan, dan versinya cocok. Laporan masalah bawaannya mati dan hanya berisi kode galat, \textit{host} portal, versi aplikasi, versi Android, dan merek perangkat.
 
 \subsection{Hasil Pengujian Otomatis}
 Tabel~\ref{tab:2} merangkum hasil tiga lapisan pengujian. Seluruh 170 tes lulus. Cakupan baris dihitung dengan Persamaan~(\ref{eq:3}), dengan jumlah baris yang dijalankan tes pada pembilang dan jumlah seluruh baris pada kelas yang diukur pada penyebut. Pada logika Android, 602 dari 619 baris (65 kelas) dijalankan tes. Angka itu tidak mencerminkan kode antarmuka, karena hanya kelas logika non-antarmuka yang diukur.
@@ -154,6 +154,6 @@ Keterbatasan penelitian ini ada empat. Pertama, pengujian jaringan hanya memuat 
 Coneckin menunjukkan bahwa login \textit{captive portal} dapat diotomasi dengan satu ketukan sambil menyimpan kredensial terenkripsi di perangkat dan mengisinya hanya ke \textit{host} portal yang terdaftar (RQ1). Analisis ancaman memetakan mitigasi pada kode terhadap ancaman dari literatur dan menunjukkan satu celah utama, yaitu ketidakmampuan membedakan jaringan palsu yang meniru nama \textit{host} portal (RQ2). Sebanyak 170 tes otomatis lulus dan sepuluh skenario fungsional berhasil, tetapi hasil itu hanya mendukung kebenaran rancangan pada satu portal kampus (RQ3). Penurunan waktu dan kesalahan login belum terukur, sehingga klaim kenyamanan masih berdasarkan jumlah langkah, bukan data pengguna. Penelitian lanjutan perlu menambahkan deteksi jaringan palsu dan uji kegunaan terukur pada beberapa portal.
 
 \section*{UCAPAN TERIMA KASIH}
-Penulis berterima kasih kepada Program Studi D4 Teknik Informatika, Sekolah Teknologi Informasi, Universitas Logistik dan Bisnis Internasional. Penulis menggunakan Claude (Anthropic) sebagai alat bantu penyusunan draf naskah ini. Seluruh isi naskah menjadi tanggung jawab penulis.
+Penulis berterima kasih kepada Prodi D4 Teknik Informatika, STI ULBI. Kode sumber tersedia terbuka di \url{https://github.com/coneckin} (GPL v3) tanpa konflik kepentingan. Alat AI (Claude dan Gemini) digunakan sebagai alat bantu audit kode dan penyusunan draf; seluruh isi naskah menjadi tanggung jawab penulis.
 
 \input{referensi}
